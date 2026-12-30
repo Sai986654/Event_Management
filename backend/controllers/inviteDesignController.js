@@ -9,6 +9,7 @@ const { sendInviteLink } = require('../services/notificationService');
 const paymentService = require('../services/paymentService');
 const { r2Client, R2_BUCKET, R2_PUBLIC_URL } = require('../config/r2');
 const { resolveClientBaseUrl } = require('../utils/urlResolver');
+const { renderDesignPdfWithPlaywright } = require('../services/invitePdfService');
 
 const canManageEvent = (event, user) =>
   !!event && (event.organizerId === user.id || user.role === 'admin' || user.role === 'organizer');
@@ -459,6 +460,31 @@ const buildRenderedDesignPdfBuffer = async ({ design, event, guest = null, layou
   const pageHeight = Math.round(canvasHeight * scale);
   const imageCache = new Map();
   const showAnimationLegend = resolvedLayout.showAnimationLegend !== false;
+
+  // Prefer Playwright HTML→PDF for proper Telugu/Unicode rendering,
+  // clickable action links, and overflow-safe text wrapping.
+  if (String(process.env.INVITE_PDF_ENGINE || 'playwright').toLowerCase() !== 'pdfkit') {
+    try {
+      const playwrightBuffer = await renderDesignPdfWithPlaywright({
+        resolvedLayout,
+        pageWidth,
+        pageHeight,
+        scale,
+      });
+      if (playwrightBuffer && playwrightBuffer.length > 0) {
+        return {
+          pdfBuffer: playwrightBuffer,
+          resolvedLayout,
+          inviteMessage: deriveInviteMessage({ guest, event, resolvedLayout, fallbackMessage }),
+        };
+      }
+    } catch (playwrightError) {
+      console.warn(
+        '[InvitePDF] Playwright render failed, falling back to PDFKit:',
+        playwrightError.message
+      );
+    }
+  }
 
   const pdfBuffer = await new Promise((resolve, reject) => {
     const chunks = [];

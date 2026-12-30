@@ -10,43 +10,62 @@ const InviteTemplateGallery = ({
   onSelect = () => {},
   onStartBlank = () => {},
   defaultEventType = 'all',
+  allowBlankCanvas = false,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(defaultEventType || 'all');
-
+  const [selectedEventType, setSelectedEventType] = useState(defaultEventType || 'all');
+  const [selectedStyle, setSelectedStyle] = useState('all');
+  const [selectedLanguage, setSelectedLanguage] = useState('all');
 
   const filteredTemplates = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
     return templates.filter((t) => {
-      const matchesSearch = 
-        String(t.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        String(t.description || '').toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch =
+        !query ||
+        String(t.name || '').toLowerCase().includes(query) ||
+        String(t.description || '').toLowerCase().includes(query) ||
+        String(t.eventType || '').toLowerCase().includes(query);
 
-      const matchesCategory = 
-        selectedCategory === 'all' || 
-        String(t.ornamentStyle || '').toLowerCase() === selectedCategory ||
-        String(t.templateEngine || '').toLowerCase() === selectedCategory;
+      const templateEventType = String(t.eventType || t.category || '').toLowerCase();
+      const matchesEventType =
+        selectedEventType === 'all' ||
+        !templateEventType ||
+        templateEventType.includes(String(selectedEventType).toLowerCase());
 
-      return matchesSearch && matchesCategory;
+      const matchesStyle =
+        selectedStyle === 'all' ||
+        String(t.ornamentStyle || '').toLowerCase() === selectedStyle ||
+        String(t.templateEngine || '').toLowerCase() === selectedStyle;
+
+      const templateLang = String(t.language || 'all').toLowerCase();
+      const matchesLanguage =
+        selectedLanguage === 'all' ||
+        templateLang === 'all' ||
+        templateLang.includes(selectedLanguage);
+
+      return matchesSearch && matchesEventType && matchesStyle && matchesLanguage;
     });
-  }, [templates, searchTerm, selectedCategory]);
+  }, [templates, searchTerm, selectedEventType, selectedStyle, selectedLanguage]);
 
   return (
     <div className="template-gallery-container">
       <div className="gallery-header">
         <div>
-          <Title level={3} className="gallery-title">Choose Invitation Template</Title>
+          <Title level={3} className="gallery-title">Choose a Dynamic Invitation Template</Title>
           <Paragraph className="gallery-subtitle">
-            Select a designer template to start customizing, or design from scratch.
+            Pick a ready-made design, fill in your event details once, and generate personalized PDFs for every guest.
           </Paragraph>
         </div>
-        <Button 
-          type="dashed" 
-          size="large"
-          onClick={onStartBlank} 
-          className="start-blank-btn"
-        >
-          ✦ Start Blank Canvas
-        </Button>
+        {allowBlankCanvas && (
+          <Button
+            type="dashed"
+            size="large"
+            onClick={onStartBlank}
+            className="start-blank-btn"
+          >
+            ✦ Internal: Blank Canvas
+          </Button>
+        )}
       </div>
 
       {/* Filter Toolbar */}
@@ -60,8 +79,24 @@ const InviteTemplateGallery = ({
         />
 
         <Select
-          value={selectedCategory}
-          onChange={setSelectedCategory}
+          value={selectedEventType}
+          onChange={setSelectedEventType}
+          className="gallery-filter"
+          options={[
+            { value: 'all', label: 'All Events' },
+            { value: 'wedding', label: 'Wedding' },
+            { value: 'engagement', label: 'Engagement / Nischitartham' },
+            { value: 'haldi', label: 'Haldi / Sangeet' },
+            { value: 'housewarming', label: 'Housewarming / Gruhapravesam' },
+            { value: 'birthday', label: 'Birthday' },
+            { value: 'naming', label: 'Naming Ceremony' },
+            { value: 'corporate', label: 'Corporate' },
+          ]}
+        />
+
+        <Select
+          value={selectedStyle}
+          onChange={setSelectedStyle}
           className="gallery-filter"
           options={[
             { value: 'all', label: 'All Styles' },
@@ -69,6 +104,18 @@ const InviteTemplateGallery = ({
             { value: 'modern', label: 'Modern' },
             { value: 'classic', label: 'Classic' },
             { value: 'floral', label: 'Floral' },
+          ]}
+        />
+
+        <Select
+          value={selectedLanguage}
+          onChange={setSelectedLanguage}
+          className="gallery-filter"
+          options={[
+            { value: 'all', label: 'All Languages' },
+            { value: 'en', label: 'English' },
+            { value: 'te', label: 'Telugu' },
+            { value: 'bilingual', label: 'Bilingual (EN + TE)' },
           ]}
         />
       </div>

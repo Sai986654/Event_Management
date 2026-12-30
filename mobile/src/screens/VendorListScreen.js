@@ -95,6 +95,8 @@ const VendorListScreen = ({ navigation }) => {
     isFetchingNextPage,
     isLoading,
     isRefetching,
+    isError,
+    error,
     refetch,
   } = useInfiniteQuery({
     queryKey: ['vendors-mobile', category, debouncedSearch, nearMe, userLocation, radiusKm],
@@ -111,11 +113,14 @@ const VendorListScreen = ({ navigation }) => {
       }
       return vendorService.searchVendors(params);
     },
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    getNextPageParam: (lastPage) => lastPage?.nextCursor ?? undefined,
   });
 
-  const vendors = data ? data.pages.flatMap((page) => page.data || []) : [];
-  const vendorTotal = data ? data.pages[0]?.totalCount || 0 : 0;
+  // Support both cursor shape ({ data, totalCount }) and legacy shape ({ vendors, total })
+  const vendors = data ? data.pages.flatMap((page) => page?.data || page?.vendors || []) : [];
+  const vendorTotal = data
+    ? data.pages[0]?.totalCount ?? data.pages[0]?.total ?? vendors.length
+    : 0;
   const nearbyCount = data ? data.pages[0]?.nearbyCount ?? null : null;
 
   const handleToggleNearMe = useCallback(async () => {
@@ -182,7 +187,7 @@ const VendorListScreen = ({ navigation }) => {
           <View style={{ position: 'relative', height: 160, overflow: 'hidden' }}>
             {blurPlaceholder && (
               <FastImage
-                style={[StyleSheet.absoluteFill, { filter: 'blur(10px)' }]}
+                style={StyleSheet.absoluteFill}
                 source={{ uri: blurPlaceholder }}
                 resizeMode={FastImage.resizeMode.cover}
               />
@@ -427,6 +432,15 @@ const VendorListScreen = ({ navigation }) => {
           renderItem={VendorCardSkeleton}
           contentContainerStyle={styles.listContent}
         />
+      ) : isError ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyIcon}>⚠️</Text>
+          <Text style={styles.emptyTitle}>Could not load vendors</Text>
+          <Text style={styles.emptyText}>{getErrorMessage(error)}</Text>
+          <Button mode="contained" onPress={() => refetch()} style={{ marginTop: 12 }}>
+            Retry
+          </Button>
+        </View>
       ) : (
         <FlatList
           data={sortedVendors}
