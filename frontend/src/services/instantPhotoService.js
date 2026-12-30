@@ -63,6 +63,16 @@ export const instantPhotoService = {
     return response.data;
   },
 
+  // Auth — retry face indexing for a single photo
+  reindexPhoto: async (photoId) => {
+    const response = await api.post(
+      `instant-photos/${photoId}/reindex`,
+      {},
+      { timeout: 120000 }
+    );
+    return response.data;
+  },
+
   // Real attachment download via signed backend proxy (works cross-origin!)
   downloadPhoto: async (photo, fallbackIndex = 0) => {
     const targetUrl = resolveDownloadUrl(photo?.downloadUrl) || photo?.url;

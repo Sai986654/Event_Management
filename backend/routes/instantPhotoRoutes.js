@@ -10,6 +10,7 @@ const {
   downloadInstantPhoto,
   deleteInstantPhoto,
   reindexEventPhotos,
+  reindexSinglePhoto,
 } = require('../controllers/instantPhotoController');
 
 // Stricter rate limit for guest selfie face matching (CPU-intensive on face service)
@@ -39,6 +40,9 @@ router.post('/upload', protect, authorize('admin', 'organizer', 'vendor'), uploa
 
 // Authenticated — trigger face indexing for pending/failed (or all) event photos
 router.post('/event/:eventId/reindex', protect, authorize('admin', 'organizer', 'vendor'), reindexEventPhotos);
+
+// Authenticated — retry face indexing for a single photo
+router.post('/:photoId/reindex', protect, authorize('admin', 'organizer', 'vendor'), reindexSinglePhoto);
 
 // Authenticated — delete a photo (also removes R2 object & cascaded face embeddings)
 router.delete('/:photoId', protect, authorize('admin', 'organizer', 'vendor'), deleteInstantPhoto);

@@ -61,6 +61,7 @@ const PhotoBooth = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [faceMatchEnabled, setFaceMatchEnabled] = useState(true);
   const [reindexing, setReindexing] = useState(false);
+  const [reindexingIds, setReindexingIds] = useState({});
   const qrContainerRef = useRef(null);
 
   const loadPhotos = useCallback(async (offset = 0, append = false) => {
@@ -162,6 +163,35 @@ const PhotoBooth = () => {
       message.success('Photo deleted');
     } catch (err) {
       message.error(err.response?.data?.message || 'Delete failed');
+    }
+  };
+
+  const handleReindexOne = async (photoId) => {
+    if (reindexingIds[photoId] || !faceMatchEnabled) return;
+    setReindexingIds((prev) => ({ ...prev, [photoId]: true }));
+    try {
+      const res = await instantPhotoService.reindexPhoto(photoId);
+      const updated = res.photo;
+      if (updated) {
+        setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
+      }
+      if (res.stats) setStats(res.stats);
+
+      if (updated?.faceIndexStatus === 'indexed') {
+        message.success(`Indexed — ${updated.faceCount} face${updated.faceCount === 1 ? '' : 's'} detected`);
+      } else if (updated?.faceIndexStatus === 'no_face') {
+        message.info('Scan complete — no face detected in this photo');
+      } else {
+        message.error(updated?.faceIndexError || 'Face indexing failed');
+      }
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Face indexing failed');
+    } finally {
+      setReindexingIds((prev) => {
+        const next = { ...prev };
+        delete next[photoId];
+        return next;
+      });
     }
   };
 
@@ -409,6 +439,29 @@ const PhotoBooth = () => {
                             />
                           }
                           actions={[
+                            <Tooltip
+                              key="retry"
+                              title={
+                                !faceMatchEnabled
+                                  ? 'Face service not configured'
+                                  : p.faceIndexStatus === 'pending' || p.faceIndexStatus === 'failed'
+                                    ? 'Retry face index'
+                                    : 'Re-scan faces'
+                              }
+                            >
+                              <SyncOutlined
+                                spin={Boolean(reindexingIds[p.id])}
+                                onClick={() => handleReindexOne(p.id)}
+                                style={{
+                                  color: !faceMatchEnabled
+                                    ? '#ccc'
+                                    : p.faceIndexStatus === 'failed'
+                                      ? '#cf1322'
+                                      : '#1677ff',
+                                  cursor: !faceMatchEnabled || reindexingIds[p.id] ? 'not-allowed' : 'pointer',
+                                }}
+                              />
+                            </Tooltip>,
                             <Tooltip title="Download" key="dl">
                               <CloudDownloadOutlined
                                 onClick={() =>

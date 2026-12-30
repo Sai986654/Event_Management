@@ -444,6 +444,73 @@ exports.deleteInstantPhoto = asyncHandler(async (req, res) => {
   res.json({ message: 'Photo deleted', stats });
 });
 
+const fetchPhotoBuffer = async (photo) => {
+  if (photo.publicId) {
+    return getFileBuffer(photo.publicId);
+  }
+  const upstream = await fetch(photo.url);
+  if (!upstream.ok) {
+    throw new Error(`HTTP ${upstream.status} fetching photo`);
+  }
+  return {
+    buffer: Buffer.from(await upstream.arrayBuffer()),
+    contentType: upstream.headers.get('content-type') || 'image/jpeg',
+  };
+};
+
+// ── Re-index a single photo from cloud storage ────────────────────────
+// POST /api/instant-photos/:photoId/reindex
+exports.reindexSinglePhoto = asyncHandler(async (req, res) => {
+  const photoId = parsePositiveInt(req.params.photoId);
+  if (!photoId) return res.status(400).json({ message: 'Invalid photoId' });
+
+  const photo = await prisma.instantPhoto.findUnique({ where: { id: photoId } });
+  if (!photo) return res.status(404).json({ message: 'Photo not found' });
+
+  const access = await checkEventPhotoAccess(req.user, photo.eventId);
+  if (access.status !== 200) {
+    return res.status(access.status).json({ message: access.message });
+  }
+
+  if (!isFaceServiceConfigured()) {
+    return res.status(503).json({
+      message: 'Face recognition service is not configured (set FACE_SERVICE_URL)',
+      code: 'FACE_SERVICE_NOT_CONFIGURED',
+    });
+  }
+
+  let updated;
+  try {
+    const { buffer, contentType } = await fetchPhotoBuffer(photo);
+    const ext = inferExtension(photo.publicId, contentType, photo.url);
+    updated = await indexInstantPhoto(photo, buffer, {
+      filename: `photo-${photo.id}${ext}`,
+      contentType,
+    });
+  } catch (err) {
+    updated = await prisma.instantPhoto.update({
+      where: { id: photo.id },
+      data: {
+        faceIndexStatus: 'failed',
+        faceIndexError: String(err.message || 'Failed to read photo from storage').slice(0, 500),
+      },
+    });
+  }
+
+  const stats = await getEventPhotoStats(photo.eventId);
+  emitPhotoStats(req.app.get('io'), photo.eventId, stats, {
+    photoId: updated.id,
+    faceIndexStatus: updated.faceIndexStatus,
+    faceCount: updated.faceCount,
+    faceIndexError: updated.faceIndexError,
+  });
+
+  res.json({
+    photo: attachDownloadUrl(updated),
+    stats,
+  });
+});
+
 // ── Re-index pending/failed (or all) photos from cloud storage ────────
 // POST /api/instant-photos/event/:eventId/reindex
 exports.reindexEventPhotos = asyncHandler(async (req, res) => {
@@ -484,19 +551,7 @@ exports.reindexEventPhotos = asyncHandler(async (req, res) => {
 
   for (const photo of photos) {
     try {
-      let buffer;
-      let contentType = 'image/jpeg';
-      if (photo.publicId) {
-        const fileObj = await getFileBuffer(photo.publicId);
-        buffer = fileObj.buffer;
-        contentType = fileObj.contentType;
-      } else {
-        const upstream = await fetch(photo.url);
-        if (!upstream.ok) throw new Error(`HTTP ${upstream.status} fetching photo`);
-        contentType = upstream.headers.get('content-type') || 'image/jpeg';
-        buffer = Buffer.from(await upstream.arrayBuffer());
-      }
-
+      const { buffer, contentType } = await fetchPhotoBuffer(photo);
       const ext = inferExtension(photo.publicId, contentType, photo.url);
       const updated = await indexInstantPhoto(photo, buffer, {
         filename: `photo-${photo.id}${ext}`,
