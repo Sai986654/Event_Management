@@ -32,12 +32,24 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
-      - key: CLOUDINARY_CLOUD_NAME
+      - key: R2_ENDPOINT
         sync: false
-      - key: CLOUDINARY_API_KEY
+      - key: R2_ACCESS_KEY_ID
         sync: false
-      - key: CLOUDINARY_API_SECRET
+      - key: R2_SECRET_ACCESS_KEY
         sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_PUBLIC_URL
+        sync: false
+      - key: CLOUDFLARE_CDN_URL
+        sync: false
+      - key: FACE_SERVICE_URL
+        sync: false
+      - key: FACE_SERVICE_API_KEY
+        sync: false
+      - key: FACE_MATCH_THRESHOLD
+        value: 0.42
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

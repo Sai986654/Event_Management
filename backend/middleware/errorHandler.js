@@ -30,6 +30,14 @@ const errorHandler = (err, req, res, _next) => {
     return res.status(401).json({ message: 'Token expired' });
   }
 
+  // Multer upload errors
+  if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ message: 'Uploaded file is too large (max 50MB)' });
+    }
+    return res.status(400).json({ message: err.message || 'File upload error' });
+  }
+
   const statusCode = err.statusCode || 500;
   res.status(statusCode).json({
     message: err.message || 'Internal Server Error',

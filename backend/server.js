@@ -59,6 +59,7 @@ app.use(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     // Include Cache-Control/Pragma if any client sends them (otherwise preflight fails)
     allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma'],
+    exposedHeaders: ['Content-Disposition'],
     optionsSuccessStatus: 204,
   })
 );

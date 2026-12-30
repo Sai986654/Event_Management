@@ -294,6 +294,7 @@ model Event {
   inviteJobs InviteJob[]
   inviteDesigns InviteDesign[]
   instantPhotos InstantPhoto[]
+  instantPhotoFaces InstantPhotoFace[]
 
   @@index([organizerId, date])
   @@index([status])
@@ -723,19 +724,41 @@ model InviteDesignExport {
 // ── Instant Photo Download (Live Photo Wall) ────────────────────────
 
 model InstantPhoto {
-  id          Int      @id @default(autoincrement())
-  eventId     Int      @map("event_id")
-  url         String
-  publicId    String?  @map("public_id")
-  caption     String?  @db.VarChar(500)
-  uploadedBy  Int?     @map("uploaded_by")
-  createdAt   DateTime @default(now()) @map("created_at")
+  id              Int      @id @default(autoincrement())
+  eventId         Int      @map("event_id")
+  url             String
+  publicId        String?  @map("public_id")
+  caption         String?  @db.VarChar(500)
+  uploadedBy      Int?     @map("uploaded_by")
+  faceIndexStatus String   @default("pending") @map("face_index_status") @db.VarChar(20)
+  faceCount       Int      @default(0) @map("face_count")
+  faceIndexError  String?  @map("face_index_error") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
 
-  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  uploader User? @relation(fields: [uploadedBy], references: [id])
+  event    Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  uploader User?              @relation(fields: [uploadedBy], references: [id])
+  faces    InstantPhotoFace[]
 
   @@index([eventId, createdAt(sort: Desc)])
+  @@index([eventId, faceIndexStatus])
   @@map("instant_photos")
+}
+
+model InstantPhotoFace {
+  id        Int      @id @default(autoincrement())
+  photoId   Int      @map("photo_id")
+  eventId   Int      @map("event_id")
+  embedding Json
+  bbox      Json?
+  detScore  Float?   @map("det_score")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  photo InstantPhoto @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  event Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([photoId])
+  @@map("instant_photo_faces")
 }
 
 // ── Interactive Surprise Pages ───────────────────────────────────────

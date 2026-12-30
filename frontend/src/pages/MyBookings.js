@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Table, Tag, Button, message, Spin, Empty, Modal, Space } from 'antd';
-import { ShopOutlined, EyeOutlined } from '@ant-design/icons';
+import { ShopOutlined, EyeOutlined, CameraOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { bookingService } from '../services/bookingService';
 import { formatDate, formatCurrency, getErrorMessage } from '../utils/helpers';
@@ -116,6 +116,11 @@ const MyBookings = () => {
           <Link to={`/events/${record.eventId || record.event?.id}`}>
             <Button size="small" icon={<EyeOutlined />}>View Event</Button>
           </Link>
+          {(record.status === 'confirmed' || record.status === 'completed') && (
+            <Link to={`/events/${record.eventId || record.event?.id}/photo-booth`}>
+              <Button size="small" icon={<CameraOutlined />}>Photo Booth</Button>
+            </Link>
+          )}
           {(record.status === 'pending' || record.status === 'confirmed') && (
             <Button size="small" danger onClick={() => handleCancel(record.id)}>
               Cancel

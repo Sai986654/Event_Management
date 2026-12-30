@@ -38,7 +38,7 @@ const initSocket = (io) => {
       io.to(`event-${data.eventId}`).emit('task:update', data);
     });
 
-    // Live photo wall rooms (guests scan QR at event)
+    // Live photo finder rooms (guests scan QR at event — count updates only, no raw photos)
     socket.on('join-live-photos', (eventId) => {
       if (!eventId) return;
       socket.join(`live-photos-${eventId}`);
@@ -47,6 +47,17 @@ const initSocket = (io) => {
     socket.on('leave-live-photos', (eventId) => {
       if (!eventId) return;
       socket.leave(`live-photos-${eventId}`);
+    });
+
+    // Photographer / organizer Photo Booth room (receives indexing status updates)
+    socket.on('join-photo-booth', (eventId) => {
+      if (!eventId) return;
+      socket.join(`photo-booth-${eventId}`);
+    });
+
+    socket.on('leave-photo-booth', (eventId) => {
+      if (!eventId) return;
+      socket.leave(`photo-booth-${eventId}`);
     });
 
     // Live chat rooms

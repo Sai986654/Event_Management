@@ -1,0 +1,19 @@
+{$FACE_DOMAIN} {
+	encode gzip
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	reverse_proxy face-service:8000 {
+		health_uri /health
+		health_interval 30s
+		health_timeout 10s
+	}
+}

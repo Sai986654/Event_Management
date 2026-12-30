@@ -1,0 +1,66 @@
+# Oracle Cloud VM deployment for Vedika360 Face Match Service (InsightFace)
+#
+# Mode A (Recommended — reuse existing career-agent-caddy on the same Oracle VM):
+#   docker compose -f docker-compose.oracle.yml -f docker-compose.oracle.shared-caddy.yml --env-file face-service/.env.oracle up -d --build
+#
+# Mode B (Standalone Caddy on a fresh VM without career-agent-caddy):
+#   docker compose -f docker-compose.oracle.yml --env-file face-service/.env.oracle --profile https up -d --build
+#
+# Mode C (Loopback only — 127.0.0.1:8000):
+#   docker compose -f docker-compose.oracle.yml --env-file face-service/.env.oracle up -d --build
+
+services:
+  face-service:
+    build:
+      context: ./face-service
+      dockerfile: Dockerfile
+      args:
+        INSIGHTFACE_MODEL: ${INSIGHTFACE_MODEL:-buffalo_l}
+    image: vedika360-face-service:latest
+    container_name: vedika360-face-service
+    restart: unless-stopped
+    environment:
+      INSIGHTFACE_MODEL: ${INSIGHTFACE_MODEL:-buffalo_l}
+      FACE_DET_SIZE: ${FACE_DET_SIZE:-640}
+      FACE_SERVICE_API_KEY: ${FACE_SERVICE_API_KEY:?Set FACE_SERVICE_API_KEY in face-service/.env.oracle}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-26214400}
+      MAX_IMAGE_SIDE: ${MAX_IMAGE_SIDE:-1920}
+    expose:
+      - '8000'
+    ports:
+      # Loopback only — never expose unencrypted on the public IP
+      - '127.0.0.1:8000:8000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request, json, sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()); sys.exit(0 if d.get('ready') else 1)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: vedika360-face-caddy
+    profiles: ['https']
+    restart: unless-stopped
+    depends_on:
+      face-service:
+        condition: service_healthy
+    environment:
+      FACE_DOMAIN: ${FACE_DOMAIN:-}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./face-service/Caddyfile.oracle:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

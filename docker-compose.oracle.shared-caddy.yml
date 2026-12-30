@@ -1,0 +1,17 @@
+# Overlay for sharing your existing career-agent-v1 Caddy reverse proxy
+# (avoids port 80/443 conflict with career-agent-caddy).
+#
+# Usage:
+#   docker compose -f docker-compose.oracle.yml -f docker-compose.oracle.shared-caddy.yml \
+#     --env-file face-service/.env.oracle up -d --build
+
+services:
+  face-service:
+    networks:
+      - default
+      - shared_proxy
+
+networks:
+  shared_proxy:
+    external: true
+    name: ${SHARED_DOCKER_NETWORK:-career-agent-v1_default}
