@@ -1,0 +1,233 @@
+/* 16:9 High-Contrast Zero-Scrollbar Venue LED Projector Screen */
+
+.led-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.24), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(190, 18, 60, 0.3), transparent 44%),
+    #0a0407;
+  color: #fffbeb;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 34px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+}
+
+.led-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.led-title {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 44px);
+  font-weight: 900;
+  color: #fbbf24;
+  letter-spacing: -0.02em;
+}
+
+.led-subtitle {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fda4af;
+}
+
+.led-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 24px;
+}
+
+.led-stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.led-panel {
+  background: rgba(24, 11, 17, 0.86);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 26px;
+  padding: 26px 30px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.led-panel-title {
+  font-size: clamp(22px, 2.1vw, 34px);
+  font-weight: 800;
+  margin: 0 0 18px;
+  color: #fef3c7;
+}
+
+.led-qr-dock {
+  background: rgba(24, 11, 17, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.led-qr-img {
+  width: 210px;
+  height: 210px;
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px;
+}
+
+.led-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.led-kpi {
+  background: rgba(10, 4, 7, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+
+.led-kpi-val {
+  font-size: clamp(32px, 3vw, 52px);
+  font-weight: 900;
+  color: #fbbf24;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.led-kpi-lbl {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(254, 243, 199, 0.72);
+}
+
+.led-bar-row {
+  margin-bottom: 14px;
+}
+
+.led-bar-track {
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.led-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #be123c);
+  transition: width 0.5s ease;
+}
+
+.led-lb-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(12, 5, 9, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.led-lb-item.gold {
+  border-color: #fbbf24;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), rgba(12, 5, 9, 0.8));
+}
+
+.led-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.led-wall-card {
+  background: rgba(12, 5, 9, 0.76);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+/* Floating reaction barrage */
+.led-reactions-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
+}
+
+.led-float-emoji {
+  position: absolute;
+  bottom: -40px;
+  font-size: 52px;
+  animation: ledFloatUp 3.2s ease-out forwards;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+@keyframes ledFloatUp {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  12% { opacity: 1; transform: translateY(-90px) scale(1.1); }
+  100% { transform: translateY(-88vh) scale(1.25); opacity: 0; }
+}
+
+.led-overtake-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #f59e0b, #be123c);
+  color: #fff;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  z-index: 60;
+}
+
+.led-finale-overlay {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  height: 100%;
+  align-content: center;
+}
+
+.led-award-card {
+  background: linear-gradient(160deg, rgba(245, 158, 11, 0.2), rgba(136, 19, 55, 0.45));
+  border: 2px solid #fbbf24;
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.led-countdown {
+  font-size: 160px;
+  font-weight: 900;
+  color: #fbbf24;
+  text-align: center;
+  text-shadow: 0 0 60px rgba(245, 158, 11, 0.7);
+}

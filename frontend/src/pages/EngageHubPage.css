@@ -1,0 +1,415 @@
+/* Vedika 360 Live Engagement — Festive Dark-Mode (Marigold + Maroon + Monospace badges) */
+
+.engage-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.2), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(190, 18, 60, 0.25), transparent 45%),
+    #0e070a;
+  color: #fef3c7;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  padding-bottom: 104px;
+}
+
+.engage-container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 14px 28px;
+}
+
+.engage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.engage-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fcd34d;
+}
+
+.engage-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  animation: engagePulse 1.8s infinite;
+}
+
+@keyframes engagePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.25); }
+}
+
+.engage-card {
+  background: rgba(25, 12, 18, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.engage-card-gold {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.32), rgba(88, 16, 36, 0.48));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.engage-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #fffbeb;
+}
+
+.engage-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(254, 243, 199, 0.72);
+  line-height: 1.45;
+}
+
+.engage-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.engage-stat-box {
+  background: rgba(12, 6, 9, 0.65);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.engage-stat-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fbbf24;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.engage-stat-lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(254, 243, 199, 0.65);
+  margin-top: 2px;
+}
+
+.engage-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.engage-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.engage-tab {
+  flex: 0 0 auto;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  background: rgba(22, 11, 16, 0.9);
+  color: rgba(254, 243, 199, 0.78);
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.engage-tab.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #14080d;
+  border-color: #fbbf24;
+}
+
+.engage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.engage-btn:active {
+  transform: scale(0.97);
+}
+
+.engage-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.engage-btn-primary {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #1a0b10;
+  width: 100%;
+}
+
+.engage-btn-maroon {
+  background: linear-gradient(135deg, #be123c, #881337);
+  color: #fff;
+}
+
+.engage-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fef3c7;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.engage-input,
+.engage-select,
+.engage-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(10, 5, 8, 0.8);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: #fffbeb;
+  font-size: 14px;
+  outline: none;
+}
+
+.engage-input:focus,
+.engage-select:focus,
+.engage-textarea:focus {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.18);
+}
+
+.engage-label {
+  display: block;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fcd34d;
+  margin-bottom: 5px;
+}
+
+.engage-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.engage-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  color: #fef3c7;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.engage-chip.selected {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+/* Bingo 4x4 grid */
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.bingo-cell {
+  aspect-ratio: 1 / 1.05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  border-radius: 11px;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  background: rgba(14, 7, 10, 0.78);
+  color: rgba(254, 243, 199, 0.88);
+  font-size: 10.5px;
+  line-height: 1.25;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.bingo-cell.marked {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(190, 18, 60, 0.42));
+  border-color: #fbbf24;
+  color: #fffbeb;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+
+.bingo-cell.win {
+  background: linear-gradient(135deg, #f59e0b, #be123c);
+  color: #fff;
+}
+
+/* Poll progress bar */
+.poll-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(190, 18, 60, 0.55);
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+
+.poll-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  transition: width 0.35s ease;
+}
+
+/* Fixed bottom live reaction bar */
+.engage-reaction-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(20, 9, 14, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  z-index: 900;
+}
+
+.engage-react-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.engage-react-btn:active {
+  transform: scale(1.28);
+}
+
+/* Leaderboard rows */
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(12, 6, 9, 0.68);
+  border: 1px solid rgba(251, 191, 36, 0.14);
+  margin-bottom: 7px;
+}
+
+.lb-row.top1 {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.lb-rank {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  color: #fbbf24;
+  width: 26px;
+}
+
+.mono-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.star-btn {
+  font-size: 28px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: transform 0.12s ease;
+}
+
+.star-btn:active {
+  transform: scale(1.2);
+}
+
+.engage-alert-banner {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(190, 18, 60, 0.26));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fef08a;
+  margin-bottom: 12px;
+}
+
+.engage-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+}
+
+.engage-modal-card {
+  max-width: 400px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #170a10;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.engage-preview-img {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  display: block;
+}

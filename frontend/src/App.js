@@ -40,6 +40,10 @@ import PhotoBooth from './pages/PhotoBooth';
 import LivePhotoWall from './pages/GuestPhotoDownload';
 import SurprisePages from './pages/SurprisePages';
 import SurpriseViewer from './pages/SurpriseViewer';
+import EngageHubPage from './pages/EngageHubPage';
+import EngageQrSpotPage from './pages/EngageQrSpotPage';
+import EngageScreenPage from './pages/EngageScreenPage';
+import EngageQrPackPage from './pages/EngageQrPackPage';
 
 import './App.css';
 
@@ -181,6 +185,11 @@ const AppInner = () => {
 
         {/* Public interactive digital invite page for guests */}
         <Route path="/invite/:inviteToken" element={<DigitalInvitePage />} />
+
+        {/* Public live engagement suite (QR meme traps, treasure hunt, polls, Wrapped & 16:9 LED screen) */}
+        <Route path="/public/:eventSlug/play" element={<EngageHubPage />} />
+        <Route path="/public/:eventSlug/qr/:code" element={<EngageQrSpotPage />} />
+        <Route path="/public/:eventSlug/screen" element={<EngageScreenPage />} />
 
         {/* Protected Routes */}
         <Route
@@ -347,6 +356,15 @@ const AppInner = () => {
               <AppLayout>
                 <PhotoBooth />
               </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/events/:eventId/qr-pack"
+          element={
+            <ProtectedRoute allowedRoles={['organizer', 'admin']}>
+              <EngageQrPackPage />
             </ProtectedRoute>
           }
         />

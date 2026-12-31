@@ -133,6 +133,11 @@ const GuestPhotoFinder = () => {
       if (res.stats) setStats(res.stats);
       setHasScanned(true);
       if ((res.matches || []).length > 0) {
+        try {
+          localStorage.setItem(`vedika_ai_matches_${eventId}`, String(res.matches.length));
+        } catch {
+          // ignore storage errors
+        }
         message.success(`Found ${res.matches.length} photo(s) with you!`);
       }
     } catch (err) {

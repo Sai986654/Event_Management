@@ -30,6 +30,7 @@ import { eventService } from '../services/eventService';
 import { guestService } from '../services/guestService';
 import { bookingService } from '../services/bookingService';
 import { formatDate, getErrorMessage } from '../utils/helpers';
+import EngagementAdminPanel from '../components/EngagementAdminPanel';
 import './EventControlPanel.css';
 
 const EventControlPanel = () => {
@@ -398,6 +399,9 @@ const EventControlPanel = () => {
           </Card>
         </Col>
       </Row>
+
+      {/* Live Engagement Suite: Moderation, Polls, Screen Remote, Finale & QR Kit */}
+      <EngagementAdminPanel eventId={eventId} eventSlug={event?.slug} />
     </div>
   );
 };

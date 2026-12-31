@@ -72,6 +72,17 @@ const initSocket = (io) => {
       socket.leave(`chat-${threadId}`);
     });
 
+    // Live engagement rooms (QR meme traps, treasure hunt, polls, LED projector screen)
+    socket.on('join-engage', (eventId) => {
+      if (!eventId) return;
+      socket.join(`engage-${eventId}`);
+    });
+
+    socket.on('leave-engage', (eventId) => {
+      if (!eventId) return;
+      socket.leave(`engage-${eventId}`);
+    });
+
     socket.on('disconnect', () => {
       console.log(`Socket disconnected: ${socket.id}`);
     });

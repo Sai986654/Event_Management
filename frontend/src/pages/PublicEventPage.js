@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { Card, Form, Input, Button, message, Spin, Row, Col, Image, Empty, Upload, Tag } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import { guestService } from '../services/guestService';
@@ -110,6 +110,34 @@ const PublicEventPage = () => {
       </div>
 
       <div className="event-container">
+        <Card
+          style={{
+            marginBottom: 20,
+            background: 'linear-gradient(135deg, #27070d, #5c1420)',
+            borderColor: '#f59e0b',
+            color: '#fff',
+          }}
+        >
+          <Row align="middle" justify="space-between" gutter={[12, 12]}>
+            <Col xs={24} md={16}>
+              <Tag color="gold" style={{ marginBottom: 6 }}>LIVE INTERACTIVE</Tag>
+              <h2 style={{ margin: '0 0 4px', color: '#fef3c7' }}>
+                Play Live Games, Treasure Hunt &amp; Wedding Wrapped!
+              </h2>
+              <p style={{ margin: 0, color: 'rgba(254,243,199,0.8)' }}>
+                No signup needed — scan QR meme traps, place ritual predictions, send live reactions to the big screen &amp; download your VIP pass.
+              </p>
+            </Col>
+            <Col xs={24} md={8} style={{ textAlign: 'right' }}>
+              <Link to={`/public/${eventSlug}/play`}>
+                <Button type="primary" size="large" style={{ background: '#f59e0b', borderColor: '#fbbf24', color: '#1a0b10', fontWeight: 700 }}>
+                  Enter Live Hub →
+                </Button>
+              </Link>
+            </Col>
+          </Row>
+        </Card>
+
         {effectiveInviteCopy ? (
           <Card style={{ marginBottom: 24, borderColor: '#667eea', background: '#f8f9ff' }}>
             <h2 style={{ marginTop: 0 }}>{effectiveInviteCopy.tagline}</h2>

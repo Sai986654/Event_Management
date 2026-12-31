@@ -295,6 +295,11 @@ model Event {
   inviteDesigns InviteDesign[]
   instantPhotos InstantPhoto[]
   instantPhotoFaces InstantPhotoFace[]
+  engagementConfig  EventEngagementConfig?
+  engagementPlayers EventEngagementPlayer[]
+  qrSpots           EventQrSpot[]
+  livePolls         EventLivePoll[]
+  wallPosts         EventWallPost[]
 
   @@index([organizerId, date])
   @@index([status])
@@ -992,4 +997,180 @@ model PaymentWebhookLog {
   @@index([webhookId])
   @@index([eventType, processed])
   @@map("payment_webhook_logs")
+}
+
+// ── Live Event Engagement Suite (QR Memes, Hunt, Polls, Wall, Wrapped) ──
+
+model EventEngagementConfig {
+  id                 Int      @id @default(autoincrement())
+  eventId            Int      @unique @map("event_id")
+  enabled            Boolean  @default(true)
+  flavor             String   @default("genz_tollywood") @db.VarChar(40)
+  tagline            String?  @db.VarChar(200)
+  brideSideLabel     String   @default("Bride Squad") @map("bride_side_label") @db.VarChar(60)
+  groomSideLabel     String   @default("Groom Squad") @map("groom_side_label") @db.VarChar(60)
+  wifiName           String?  @map("wifi_name") @db.VarChar(120)
+  wifiPassword       String?  @map("wifi_password") @db.VarChar(120)
+  screenMode         String   @default("auto") @map("screen_mode") @db.VarChar(20)
+  activeSlide        String   @default("analytics") @map("active_slide") @db.VarChar(30)
+  cycleSeconds       Int      @default(18) @map("cycle_seconds")
+  finaleStage        String   @default("idle") @map("finale_stage") @db.VarChar(20)
+  finaleSnapshotJson Json     @default("{}") @map("finale_snapshot_json")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_engagement_configs")
+}
+
+model EventEngagementPlayer {
+  id               Int       @id @default(autoincrement())
+  eventId          Int       @map("event_id")
+  token            String    @unique @db.VarChar(80)
+  guestId          Int?      @map("guest_id")
+  displayName      String    @map("display_name") @db.VarChar(80)
+  squad            String    @default("Friends") @db.VarChar(60)
+  vibePick         String?   @map("vibe_pick") @db.VarChar(100)
+  statusPick       String?   @map("status_pick") @db.VarChar(100)
+  points           Int       @default(50)
+  coins            Int       @default(1000)
+  huntStep         Int       @default(0) @map("hunt_step")
+  huntStartedAt    DateTime? @map("hunt_started_at")
+  huntCompletedAt  DateTime? @map("hunt_completed_at")
+  huntElapsedMs    Int?      @map("hunt_elapsed_ms")
+  sideQuestKey     String?   @map("side_quest_key") @db.VarChar(60)
+  sideQuestDone    Boolean   @default(false) @map("side_quest_done")
+  bingoState       Json      @default("[]") @map("bingo_state")
+  bingoCompletedAt DateTime? @map("bingo_completed_at")
+  aiPhotoMatches   Int       @default(0) @map("ai_photo_matches")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scans     EventSpotScan[]
+  bets      EventLiveBet[]
+  wallPosts EventWallPost[]
+  wallVotes EventWallVote[]
+
+  @@index([eventId, points(sort: Desc)])
+  @@index([eventId, huntStep(sort: Desc), huntElapsedMs(sort: Asc)])
+  @@index([eventId, coins(sort: Desc)])
+  @@map("event_engagement_players")
+}
+
+model EventQrSpot {
+  id           Int      @id @default(autoincrement())
+  eventId      Int      @map("event_id")
+  code         String   @db.VarChar(40)
+  kind         String   @default("trap") @db.VarChar(20)
+  stepOrder    Int?     @map("step_order")
+  title        String   @db.VarChar(120)
+  hook         String   @db.VarChar(180)
+  memeTagline  String?  @map("meme_tagline") @db.VarChar(240)
+  memeEmoji    String?  @map("meme_emoji") @db.VarChar(16)
+  memeImageUrl String?  @map("meme_image_url") @db.VarChar(500)
+  clueText     String?  @map("clue_text") @db.Text
+  pollQuestion String?  @map("poll_question") @db.VarChar(220)
+  pollOptions  Json     @default("[]") @map("poll_options")
+  hasRating    Boolean  @default(false) @map("has_rating")
+  pointsReward Int      @default(50) @map("points_reward")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  event Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scans EventSpotScan[]
+
+  @@unique([eventId, code])
+  @@index([eventId, kind, stepOrder])
+  @@map("event_qr_spots")
+}
+
+model EventSpotScan {
+  id        Int      @id @default(autoincrement())
+  eventId   Int      @map("event_id")
+  spotId    Int      @map("spot_id")
+  playerId  Int      @map("player_id")
+  choice    String?  @db.VarChar(160)
+  rating    Int?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  spot   EventQrSpot           @relation(fields: [spotId], references: [id], onDelete: Cascade)
+  player EventEngagementPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([spotId, playerId])
+  @@index([eventId, spotId])
+  @@map("event_spot_scans")
+}
+
+model EventLivePoll {
+  id          Int       @id @default(autoincrement())
+  eventId     Int       @map("event_id")
+  title       String    @db.VarChar(160)
+  description String?   @db.VarChar(280)
+  optionA     String    @map("option_a") @db.VarChar(100)
+  optionB     String    @map("option_b") @db.VarChar(100)
+  status      String    @default("draft") @db.VarChar(20)
+  winner      String?   @db.VarChar(5)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  resolvedAt  DateTime? @map("resolved_at")
+
+  event Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  bets  EventLiveBet[]
+
+  @@index([eventId, status, createdAt(sort: Desc)])
+  @@map("event_live_polls")
+}
+
+model EventLiveBet {
+  id        Int      @id @default(autoincrement())
+  pollId    Int      @map("poll_id")
+  playerId  Int      @map("player_id")
+  pick      String   @db.VarChar(5)
+  amount    Int
+  payout    Int?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  poll   EventLivePoll         @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  player EventEngagementPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, playerId])
+  @@index([pollId, pick])
+  @@map("event_live_bets")
+}
+
+model EventWallPost {
+  id         Int      @id @default(autoincrement())
+  eventId    Int      @map("event_id")
+  playerId   Int?     @map("player_id")
+  authorName String   @map("author_name") @db.VarChar(80)
+  postType   String   @default("hot_take") @map("post_type") @db.VarChar(30)
+  priority   String   @default("P2-Normal") @db.VarChar(30)
+  target     String   @default("Both") @db.VarChar(40)
+  title      String   @db.VarChar(140)
+  body       String?  @db.VarChar(500)
+  status     String   @default("pending") @db.VarChar(20)
+  votesCount Int      @default(0) @map("votes_count")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  event  Event                  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  player EventEngagementPlayer? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  votes  EventWallVote[]
+
+  @@index([eventId, status, createdAt(sort: Desc)])
+  @@index([eventId, status, votesCount(sort: Desc)])
+  @@map("event_wall_posts")
+}
+
+model EventWallVote {
+  postId    Int      @map("post_id")
+  playerId  Int      @map("player_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post   EventWallPost         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  player EventEngagementPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([postId, playerId])
+  @@map("event_wall_votes")
 }

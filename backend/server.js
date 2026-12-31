@@ -34,6 +34,7 @@ const vendorFormSchemaRoutes = require('./routes/vendorFormSchemaRoutes');
 const surpriseRoutes = require('./routes/surpriseRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const homepageRoutes = require('./routes/homepageRoutes');
+const engagementRoutes = require('./routes/engagementRoutes');
 const compression = require('compression');
 const { slidingWindowRateLimiter } = require('./middleware/rateLimiter');
 
@@ -114,6 +115,7 @@ app.use('/api/public', vendorFormSchemaRoutes);
 app.use('/api/surprises', surpriseRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/homepage', homepageRoutes);
+app.use('/api/engage', engagementRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
